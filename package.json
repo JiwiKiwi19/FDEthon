@@ -1,0 +1,10 @@
+{
+  "name": "fdethon-team",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "ready": "node ready.mjs",
+    "ready:long": "node ready.mjs --long"
+  }
+}
