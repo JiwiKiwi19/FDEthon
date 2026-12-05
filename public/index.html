@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>생산 판단 대시보드</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#6b7280; --line:#e3e6eb;
+    --reorder:#1f6feb; --stop:#c62828; --stockout:#e08a00; --spike:#7b3fe4; --dead:#6b7280; --cash:#0f8a5f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
+  h1 { font-size:17px; margin:0 12px 0 0; }
+  main { padding:16px 20px; max-width:1280px; margin:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; }
+  .kpi { flex:1 1 150px; } .kpi b { display:block; font-size:19px; } .kpi span { color:var(--mute); font-size:12px; }
+  .seg button { border:1px solid var(--line); background:#fff; padding:5px 14px; cursor:pointer; }
+  .seg button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button { font:inherit; cursor:pointer; } button.act { border:1px solid var(--line); background:#fff; border-radius:4px; padding:3px 10px; }
+  button.ok { background:var(--reorder); color:#fff; border-color:var(--reorder); }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--mute); font-weight:600; } td.n { text-align:right; white-space:nowrap; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; color:#fff; font-size:12px; white-space:nowrap; }
+  .t-REORDER{background:var(--reorder)} .t-STOP{background:var(--stop)} .t-STOCKOUT{background:var(--stockout)} .t-SPIKE{background:var(--spike)} .t-DEAD{background:var(--dead)} .t-HOLD{background:#9aa3b2}
+  .sum { display:flex; gap:10px; flex-wrap:wrap; } .sum div { padding:6px 14px; border-radius:6px; color:#fff; font-weight:600; }
+  .mute { color:var(--mute); font-size:12px; } .warn { color:var(--stop); }
+  select, input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:4px; }
+  svg text { font-size:11px; fill:var(--mute); }
+  .tr { display:grid; grid-template-columns:minmax(220px,1fr) 64px 70px 90px 56px 78px 60px 70px 90px; gap:6px; align-items:center; padding:3px 4px; border-bottom:1px solid var(--line); }
+  .tr.h { font-size:12px; color:var(--mute); font-weight:600; } .tr > .n { text-align:right; white-space:nowrap; }
+  .tr .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tr .tg { cursor:pointer; display:inline-block; width:16px; color:var(--mute); }
+  .tr.style .nm a { color:var(--reorder); cursor:pointer; }
+  .l-잘 { background:#0f8a5f } .l-보통 { background:#9aa3b2 } .l-안 { background:var(--stop) }
+  .legend span { margin-right:14px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>패션 생산 판단 대시보드</h1>
+  <div class="seg" id="mode"><button data-m="manual">수동</button><button data-m="auto">자동</button></div>
+  <span class="mute" id="modeHelp"></span>
+  <button class="act" id="recalc">지금 다시 계산</button>
+  <span class="mute" id="meta"></span>
+</header>
+<main>
+  <div class="card">
+    <h2>유동성 <span class="mute">(마지막 실제 잔액 이후는 모두 추정)</span></h2>
+    <div class="row" id="kpis"></div>
+    <div id="cashChart" style="margin-top:10px"></div>
+    <div class="legend mute"><span>━ 실제 잔액</span><span>┅ 추정 잔액</span><span style="color:var(--stop)">━ 현금 하한</span></div>
+    <div class="row" style="margin-top:8px;align-items:center">
+      <label>현금 하한(원) <input id="floor" type="number" style="width:150px"></label>
+      <label>안전재고일수 <input id="safety" type="number" style="width:70px"></label>
+      <button class="act" id="applySet">적용</button><button class="act" id="resetFloor">하한 기본값(고정유출 60일분)</button>
+    </div>
+    <p class="mute" id="assume"></p>
+  </div>
+
+  <div class="card"><h2>요약</h2><div class="sum" id="sum"></div></div>
+
+  <div class="card"><h2>판단 목록</h2>
+    <table><thead><tr><th>종류</th><th>스타일</th><th>이유</th><th class="n">권장 수량</th><th>상태</th><th></th></tr></thead><tbody id="items"></tbody></table>
+  </div>
+
+  <div class="card"><h2>상품 트리 <span class="mute">(전체 > 카테고리 > 세부분류 > 스타일 > 컬러 > 사이즈, 형제 안 순매출순 · 스타일 이름 클릭 시 아래 판매 추이)</span></h2>
+    <div class="seg" id="treeFilter"><button data-f="">전체</button><button data-f="잘 팔림">잘 팔림만</button><button data-f="안 팔림">안 팔림만</button></div>
+    <div id="tree" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="styleCard"><h2>판매 추이</h2>
+    <select id="styleSel"></select> <span id="styleInfo" class="mute"></span>
+    <div id="styleChart" style="margin-top:8px"></div>
+    <div class="legend mute"><span style="color:#1f6feb">━ 일별 판매량(왼쪽)</span><span style="color:#0f8a5f">━ 재고(오른쪽)</span><span style="color:var(--spike)">● 급증일</span><span style="color:var(--stockout)">▒ 품절 구간</span></div>
+    <table style="margin-top:8px"><thead><tr><th>옵션(컬러/사이즈)</th><th class="n">판매 비중</th><th class="n">속도(개/일)</th><th class="n">최근 7일</th><th class="n">재고</th><th class="n">추가생산 배분</th><th>플래그</th></tr></thead><tbody id="opts"></tbody></table>
+  </div>
+
+  <div class="card"><h2>실행 기록 (최근 20건, actions.jsonl · 모두 dry_run)</h2>
+    <table><thead><tr><th>시각</th><th>모드</th><th>종류</th><th>스타일</th><th class="n">수량</th></tr></thead><tbody id="acts"></tbody></table>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Math.round(n).toLocaleString('ko-KR');
+const eok = n => (n / 1e8).toFixed(1) + '억';
+const KIND = { REORDER:'추가생산', STOP:'생산중단', STOCKOUT:'품절', SPIKE:'급증', DEAD:'판매없음' };
+const STATUS = { pending:'승인대기', executed:'실행됨', rejected:'거절', hold_cash:'자금보류', info:'경보' };
+let S, selected, T, treeFilter = '';
+const openKeys = new Set(['root']);
+
+const post = (url, body = {}) => fetch(url, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body) })
+  .then(async r => { const j = await r.json(); if (!r.ok) alert(j.error || '실패'); return j; });
+
+// 공통 SVG 라인 차트. lines: [{ pts:[[x,y]], color, dash, axis:0|1 }], xs: 날짜 배열
+function chart(el, { dates, lines, hline, marks = [], bands = [], vlines = [] }) {
+  const W = 1180, H = 240, L = 62, R = 62, T = 10, B = 24, n = dates.length;
+  const X = i => L + (W - L - R) * i / Math.max(1, n - 1);
+  const max = [0, 1].map(a => Math.max(1, ...lines.filter(l => l.axis === a).flatMap(l => l.ys.filter(v => v != null)), a === 0 && hline != null ? hline : 0));
+  const min = [0, 1].map(a => a === 0 && lines.some(l => l.neg) ? Math.min(0, ...lines.filter(l => l.axis === 0).flatMap(l => l.ys)) : 0);
+  const Y = (v, a) => T + (H - T - B) * (1 - (v - min[a]) / (max[a] - min[a] || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for (const [a, b, c] of bands) s += `<rect x="${X(a)}" y="${T}" width="${Math.max(2, X(b) - X(a))}" height="${H - T - B}" fill="${c}" opacity=".25"/>`;
+  for (let k = 0; k <= 4; k++) {
+    const y = T + (H - T - B) * k / 4;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e3e6eb"/>`;
+    for (const a of [0, 1]) if (lines.some(l => l.axis === a))
+      s += `<text x="${a ? W - R + 4 : L - 4}" y="${y + 4}" text-anchor="${a ? 'start' : 'end'}">${lines.find(l => l.axis === a).fmt(max[a] - (max[a] - min[a]) * k / 4)}</text>`;
+  }
+  for (let i = 0; i < n; i += Math.ceil(n / 8)) s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${dates[i].slice(5)}</text>`;
+  for (const i of vlines) s += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="#9aa3b2" stroke-dasharray="2 3"/>`;
+  if (hline != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(hline, 0)}" y2="${Y(hline, 0)}" stroke="#c62828"/>`;
+  for (const l of lines) for (const seg of l.segs ?? [{ from: 0, to: n - 1, dash: '' }]) {
+    const p = []; for (let i = seg.from; i <= seg.to; i++) if (l.ys[i] != null) p.push(`${X(i)},${Y(l.ys[i], l.axis)}`);
+    s += `<polyline points="${p.join(' ')}" fill="none" stroke="${l.color}" stroke-width="2" stroke-dasharray="${seg.dash}"/>`;
+  }
+  for (const [i, y, a, c, title] of marks) s += `<circle cx="${X(i)}" cy="${Y(y, a)}" r="4" fill="${c}"><title>${esc(title)}</title></circle>`;
+  el.innerHTML = s + '</svg>';
+}
+
+function drawCash() {
+  const c = S.cash, ser = c.series, dates = ser.map(p => p.date);
+  const firstEst = ser.findIndex(p => p.est), mi = dates.indexOf(c.min.date);
+  chart($('cashChart'), { dates, hline: S.settings.cashFloor, vlines: [dates.indexOf(S.asOf)],
+    lines: [{ axis: 0, color: '#0f8a5f', ys: ser.map(p => p.balance), fmt: eok, segs: [{ from: 0, to: firstEst - 1, dash: '' }, { from: firstEst - 1, to: ser.length - 1, dash: '5 4' }] }],
+    marks: [[mi, c.min.balance, 0, '#c62828', `최저 ${num(c.min.balance)}원 (${c.min.date})`]] });
+}
+
+function render() {
+  const c = S.cash;
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  $('modeHelp').textContent = S.mode === 'auto' ? '자동: 계산 때마다 추가생산·중단을 바로 실행(현금 하한 안에서만)' : '수동: 항목별로 승인/거절';
+  $('meta').textContent = `기준일 ${S.asOf} · 시즌 종료 ${S.seasonEnd} · ${S.cycleMinutes}분마다 계산 · 마지막 ${new Date(S.computedAt).toLocaleTimeString('ko-KR')}`;
+  const kp = (b, l) => `<div class="kpi"><b>${b}</b><span>${l}</span></div>`;
+  $('kpis').innerHTML =
+    kp(eok(c.balanceAsOf), `추정 잔액(${S.asOf}) · 마지막 실제 ${eok(c.lastBalance)} (${c.cashEnd})`) +
+    kp(`${num(c.netBurn / 1e4)}만원/일`, '일 순유출(향후 30일 추정)') +
+    kp(c.runwayDays == null ? '유출 없음' : c.runwayDays + '일', '런웨이(추정)') +
+    kp(`<span class="${c.min.balance < S.settings.cashFloor ? 'warn' : ''}">${eok(c.min.balance)}</span>`, `최저 예측 잔액 (${c.min.date})`) +
+    kp(eok(c.receivables), '미정산 매출채권(추정)') + kp(eok(c.inventoryCost), '재고자산(원가)');
+  $('floor').value = Math.round(S.settings.cashFloor); $('safety').value = S.settings.safetyDays;
+  $('assume').textContent = `가정: 추가생산 대금은 발주 시점에 원가 전액 지급. 고정 유출 하루 ${num(c.fixedOutflow / 1e4)}만원(1억 초과 유출 제외 평균). 유입=채널 순매출x(1-수수료)를 정산일에 반영, 판매 공백·미래는 최근 7일 평균. 11/9 입고분 대금 ${S.inbound1109Paid ? '이미 지급(INBOUND_1109_PAID)' : '미지급(입고일 유출로 반영)'}.`;
+  drawCash();
+
+  $('sum').innerHTML = [['REORDER', '추가생산'], ['STOP', '생산중단'], ['STOCKOUT', '품절'], ['SPIKE', '급증 경보']]
+    .map(([k, l]) => `<div class="t-${k}">${l} ${S.counts[k]}</div>`).join('') + `<div style="background:#9a6b00">자금 보류 ${S.counts.HOLD_CASH}</div>`;
+
+  const order = { REORDER:0, STOP:1, STOCKOUT:2, SPIKE:3, DEAD:4 };
+  $('items').innerHTML = [...S.items].sort((a, b) => order[a.type] - order[b.type] || (b.score ?? 0) - (a.score ?? 0)).map(i => {
+    const btn = ['pending', 'hold_cash'].includes(i.status)
+      ? `<button class="act ok" data-id="${esc(i.id)}" data-a="approve" ${i.status === 'hold_cash' ? 'disabled' : ''}>승인</button> <button class="act" data-id="${esc(i.id)}" data-a="reject">거절</button>` : '';
+    const qty = i.type === 'REORDER' ? num(i.qty) + '개' : i.type === 'STOP' ? '잔여 ' + num(i.qty) + '개' : '';
+    return `<tr><td><span class="tag t-${i.type}">${KIND[i.type]}</span></td><td><a href="#" data-style="${esc(i.style)}">${esc(i.name)}</a></td>
+      <td>${esc(i.reason)}${i.note ? `<br><span class="warn">${esc(i.note)}</span>` : ''}</td><td class="n">${qty}${i.cost ? `<br><span class="mute">${eok(i.cost)}</span>` : ''}</td>
+      <td>${STATUS[i.status]}</td><td class="n">${btn}</td></tr>`;
+  }).join('');
+}
+
+async function drawStyle() {
+  if (!selected) return;
+  const d = await (await fetch('/api/style/' + encodeURIComponent(selected))).json();
+  const idx = x => d.dates.indexOf(x), n = d.dates.length;
+  const bands = d.outs.map(o => [n - o.days, n - 1, '#e08a00']);
+  chart($('styleChart'), { dates: d.dates, bands,
+    lines: [{ axis: 0, color: '#1f6feb', ys: d.units, fmt: num }, { axis: 1, color: '#0f8a5f', ys: d.stock, fmt: num }],
+    marks: d.spikes.map(x => [idx(x), d.units[idx(x)], 0, '#7b3fe4', `${x} 급증 ${num(d.units[idx(x)])}개`]) });
+  $('styleInfo').textContent = d.outs.length ? `품절 옵션: ${d.outs.map(o => `${o.label} ${o.days}일`).join(', ')}` : '';
+  $('opts').innerHTML = d.options.sort((a, b) => b.share - a.share).map(o => `<tr><td>${esc(o.color)}/${esc(o.size)}</td><td class="n">${(o.share * 100).toFixed(1)}%</td>
+    <td class="n">${o.velocity.toFixed(1)}</td><td class="n">${num(o.last7)}</td><td class="n">${num(o.stock)}</td><td class="n">${o.alloc == null ? '' : num(o.alloc)}</td>
+    <td>${o.flag ? `<span class="tag t-${o.flag}">${KIND[o.flag]}</span>` : ''}</td></tr>`).join('');
+}
+
+const LBL = { '잘 팔림':'l-잘', '보통':'l-보통', '안 팔림':'l-안' };
+function spark(a) {
+  const m = Math.max(1, ...a), p = a.map((v, i) => `${(i * 78 / Math.max(1, a.length - 1) + 1).toFixed(1)},${(19 - v / m * 18).toFixed(1)}`).join(' ');
+  return `<svg width="80" height="20"><polyline points="${p}" fill="none" stroke="#1f6feb" stroke-width="1.5"/></svg>`;
+}
+const keep = n => !treeFilter || n.label === treeFilter || n.children.some(keep);
+function treeRows(n, depth, out) {
+  if (!keep(n)) return;
+  const kids = n.children.length, open = kids && (treeFilter || openKeys.has(n.key));
+  const tr = n.trend === null ? '-' : `<span style="color:${n.trend >= 1 ? '#0f8a5f' : '#c62828'}">${n.trend >= 1 ? '▲' : '▼'} ${Math.abs((n.trend - 1) * 100).toFixed(0)}%</span>`;
+  out.push(`<div class="tr ${n.level}" title="${esc(n.why + (n.decision ? ' / 엔진 판단 ' + n.decision.type + ': ' + n.decision.reason : ''))}">
+    <div class="nm" style="padding-left:${depth * 16}px"><span class="tg" data-k="${esc(n.key)}">${kids ? (open ? '▾' : '▸') : ''}</span>${n.level === 'style' ? `<a data-style="${esc(n.style)}">${esc(n.name)}</a> <span class="tag t-${n.decision.type}">${KIND[n.decision.type] ?? '유지'}</span>` : esc(n.name)}</div>
+    <div><span class="tag ${LBL[n.label]}">${n.label}</span></div><div class="n">${num(n.units)}</div><div class="n">${num(n.net / 1e4)}만</div>
+    <div class="n">${(n.share * 100).toFixed(1)}%</div><div class="n">${tr}</div><div class="n">${(n.rate * 100).toFixed(0)}%</div>
+    <div class="n">${n.stockDays === null ? '∞' : num(n.stockDays) + '일'}</div><div>${spark(n.daily)}</div></div>`);
+  if (open) for (const c of n.children) treeRows(c, depth + 1, out);
+}
+function drawTree() {
+  if (!T) return;
+  document.querySelectorAll('#treeFilter button').forEach(b => b.classList.toggle('on', b.dataset.f === treeFilter));
+  const out = ['<div class="tr h"><div>이름</div><div>라벨</div><div class="n">판매량</div><div class="n">순매출</div><div class="n">비중</div><div class="n">추세(7일)</div><div class="n">판매율</div><div class="n">재고일수</div><div>일별 판매</div></div>'];
+  treeRows(T.root, 0, out);
+  $('tree').innerHTML = out.join('');
+}
+
+async function actions() {
+  const a = await (await fetch('/api/actions')).json();
+  $('acts').innerHTML = a.map(r => `<tr><td>${new Date(r.ts).toLocaleString('ko-KR')}</td><td>${r.mode === 'auto' ? '자동' : '수동'}</td><td>${KIND[r.type]}</td><td>${esc(r.name)}</td><td class="n">${r.qty == null ? '' : num(r.qty)}</td></tr>`).join('') || '<tr><td colspan="5" class="mute">기록 없음</td></tr>';
+}
+
+async function load(next) {
+  S = next || await (await fetch('/api/state')).json();
+  const sel = $('styleSel');
+  if (!sel.options.length) {
+    sel.innerHTML = S.styles.map(s => `<option value="${esc(s.style)}">${esc(s.name)} (${s.type})</option>`).join('');
+    selected = sel.value;
+  }
+  T = await (await fetch('/api/tree')).json();
+  render(); drawTree(); drawStyle(); actions();
+}
+
+$('mode').onclick = async e => { if (e.target.dataset.m) { await post('/api/mode', { mode: e.target.dataset.m }); load(); } };
+$('recalc').onclick = async () => load(await post('/api/recalc'));
+$('applySet').onclick = async () => load(await post('/api/settings', { cashFloor: +$('floor').value, safetyDays: +$('safety').value }));
+$('resetFloor').onclick = async () => load(await post('/api/settings', { cashFloor: null }));
+$('styleSel').onchange = e => { selected = e.target.value; drawStyle(); };
+$('items').onclick = async e => {
+  const t = e.target;
+  if (t.dataset.style) { e.preventDefault(); selected = $('styleSel').value = t.dataset.style; drawStyle(); }
+  if (t.dataset.a) load(await post(`/api/items/${encodeURIComponent(t.dataset.id)}/${t.dataset.a}`));
+};
+$('treeFilter').onclick = e => { if (e.target.dataset.f !== undefined) { treeFilter = e.target.dataset.f; drawTree(); } };
+$('tree').onclick = e => {
+  const t = e.target;
+  if (t.dataset.k) { openKeys.has(t.dataset.k) ? openKeys.delete(t.dataset.k) : openKeys.add(t.dataset.k); drawTree(); }
+  if (t.dataset.style) { selected = $('styleSel').value = t.dataset.style; drawStyle(); $('styleCard').scrollIntoView({ behavior:'smooth' }); }
+};
+load();
+</script>
+</body>
+</html>

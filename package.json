@@ -5,6 +5,8 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "ready": "node ready.mjs",
-    "ready:long": "node ready.mjs --long"
+    "ready:long": "node ready.mjs --long",
+    "start": "node server.mjs",
+    "test": "node --test"
   }
 }

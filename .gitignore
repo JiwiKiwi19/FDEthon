@@ -1,3 +1,14 @@
 .env
 node_modules/
 .DS_Store
+*.csv
+*.xlsx
+*.xls
+
+actions.jsonl
+근거카드/
+.playwright-mcp/
+monitor/
+.idea/
+.claude/
+policy*.yml

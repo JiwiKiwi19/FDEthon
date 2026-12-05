@@ -53,6 +53,8 @@ else if (maj < GOOD_NODE[0] || (maj === GOOD_NODE[0] && min < GOOD_NODE[1])) war
 else ok(`Node ${process.versions.node}`);
 
 // 2. API 주소와 팀 코드
+// 팀 코드가 .env를 읽기 전부터 환경 변수에 있었으면 명령줄에 붙여 실행했을 수 있다(그러면 같은 컴퓨터의 프로세스 목록에 보인다. 12-03 리허설 R32-104)
+const codeFromShell = (process.env.STRATA_CODE ?? "").trim() !== "";
 const hasEnvFile = loadEnv();
 const url = (process.env.STRATA_URL ?? "").trim().replace(/\/+$/, "");
 const code = (process.env.STRATA_CODE ?? "").trim();
@@ -61,7 +63,8 @@ if (!hasEnvFile && !url && !code) fail("API 주소와 팀 코드", ".env.example
 else if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(url)) fail("API 주소(STRATA_URL)", url ? `https://로 시작해야 합니다: ${url}` : ".env에 STRATA_URL이 비어 있습니다.");
 else if (!code || code.includes("XXXX")) fail("팀 코드(STRATA_CODE)", ".env의 STRATA_CODE=T-XXXX-XXXX에서 T-XXXX-XXXX만 받은 팀 코드로 바꾸고 저장해 주세요.");
 else if (/[<>〈〉"'“”‘’\s]/.test(code)) fail("팀 코드(STRATA_CODE)", "꺾쇠(< >)나 따옴표, 빈칸이 들어 있습니다. 팀 코드만 그대로 넣어 주세요.");
-else { keysOk = true; ok("API 주소와 팀 코드가 있습니다", hasEnvFile ? ".env에서 읽었습니다" : "환경 변수에서 읽었습니다"); }
+else { keysOk = true; ok("API 주소와 팀 코드가 있습니다", hasEnvFile && !codeFromShell ? ".env에서 읽었습니다" : "환경 변수에서 읽었습니다"); }
+if (keysOk && codeFromShell) warn("팀 코드를 환경 변수로 넘겼습니다", "팀 코드는 .env로만 넣어 주세요. 명령줄에 붙여 실행하면(STRATA_CODE=… node …) 같은 컴퓨터의 프로세스 목록에 그대로 보입니다.");
 
 // 3. 팀 코드가 저장소에 올라가지 않게
 if (hasEnvFile) {
