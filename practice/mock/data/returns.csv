@@ -1,0 +1,131 @@
+return_id,order_id,requested_at,customer_reason,status
+R10003,10003,2026-10-11 15:21,found a stain on the sleeve,pending
+R10007,10007,2026-10-11 06:09,배송이 너무 늦었어요,pending
+R10018,10018,2026-10-11 12:10,"too small, had to return",refunded
+R10022,10022,2026-11-10 17:21,배송이 너무 늦었어요,approved
+R10023,10023,2026-11-14 08:53,fabric feels cheap,refunded
+R10026,10026,2026-11-17 17:24,fit is way off compared to the chart,pending
+R10027,10027,2026-11-17 07:42,발볼이 좁아서 아파요,pending
+R10028,10028,2026-10-13 18:38,"too small, had to return",refunded
+R10029,10029,2026-10-19 22:59,발볼이 좁아서 아파요,pending
+R10031,10031,2026-10-20 20:34,size chart is wrong,pending
+R10033,10033,2026-10-20 11:25,color looks different from the photos,refunded
+R10041,10041,2026-10-28 11:58,fabric feels cheap,refunded
+R10054,10054,2026-11-14 09:25,색상이 사진이랑 달라요,pending
+R10058,10058,2026-10-15 18:45,changed my mind,approved
+R10059,10059,2026-10-29 23:16,사이즈가 너무 작아요,approved
+R10060,10060,2026-11-13 14:22,"arrived late, don't need it anymore",refunded
+R10062,10062,2026-10-28 01:40,한 치수 크게 주문할걸,refunded
+R10083,10083,2026-11-14 06:34,허리가 꽉 껴요,approved
+R10089,10089,2026-11-16 05:21,배송이 너무 늦었어요,pending
+R10094,10094,2026-10-26 08:33,사이즈가 너무 작아요,pending
+R10095,10095,2026-11-17 23:13,색상이 사진이랑 달라요,pending
+R10097,10097,2026-11-01 07:03,"arrived late, don't need it anymore",pending
+R10102,10102,2026-10-07 16:21,got a duplicate by mistake,refunded
+R10105,10105,2026-11-21 03:50,허리가 꽉 껴요,pending
+R10108,10108,2026-10-26 14:29,found a stain on the sleeve,refunded
+R10109,10109,2026-11-05 12:35,changed my mind,approved
+R10113,10113,2026-10-06 01:10,fit is way off compared to the chart,pending
+R10114,10114,2026-11-13 07:51,"runs small, ordered my usual size",refunded
+R10124,10124,2026-11-10 07:35,color looks different from the photos,approved
+R10129,10129,2026-11-06 00:07,단순 변심,pending
+R10132,10132,2026-11-10 11:32,배송이 너무 늦었어요,refunded
+R10135,10135,2026-11-04 20:08,color looks different from the photos,approved
+R10142,10142,2026-10-16 13:11,fit is way off compared to the chart,approved
+R10147,10147,2026-10-21 22:34,발볼이 좁아서 아파요,approved
+R10150,10150,2026-10-15 12:34,found a stain on the sleeve,approved
+R10164,10164,2026-11-04 06:33,한 치수 크게 주문할걸,approved
+R10166,10166,2026-10-16 18:09,사이즈가 너무 작아요,pending
+R10169,10169,2026-10-16 13:22,한 치수 크게 주문할걸,refunded
+R10178,10178,2026-10-27 18:33,한 치수 크게 주문할걸,refunded
+R10182,10182,2026-11-09 19:02,허리가 꽉 껴요,approved
+R10183,10183,2026-11-11 23:25,got a duplicate by mistake,approved
+R10188,10188,2026-10-09 16:34,발볼이 좁아서 아파요,approved
+R10191,10191,2026-11-08 15:19,단순 변심,approved
+R10196,10196,2026-10-05 11:22,size chart is wrong,pending
+R10199,10199,2026-10-17 23:37,단순 변심,approved
+R10201,10201,2026-10-11 16:52,배송이 너무 늦었어요,approved
+R10204,10204,2026-11-12 09:51,단순 변심,approved
+R10205,10205,2026-11-13 20:20,한 치수 크게 주문할걸,approved
+R10212,10212,2026-11-14 17:01,"arrived late, don't need it anymore",approved
+R10214,10214,2026-11-13 01:58,"too small, had to return",pending
+R10216,10216,2026-10-25 11:14,"arrived late, don't need it anymore",pending
+R10222,10222,2026-10-14 15:48,허리가 꽉 껴요,approved
+R10235,10235,2026-10-24 10:33,"too small, had to return",refunded
+R10236,10236,2026-10-20 21:57,fabric feels cheap,pending
+R10239,10239,2026-11-02 20:54,허리가 꽉 껴요,approved
+R10240,10240,2026-10-27 00:07,fit is way off compared to the chart,refunded
+R10243,10243,2026-11-21 09:08,발볼이 좁아서 아파요,approved
+R10245,10245,2026-11-11 03:12,"runs small, ordered my usual size",pending
+R10255,10255,2026-11-16 03:37,too big,pending
+R10257,10257,2026-11-03 17:35,changed my mind,approved
+R10267,10267,2026-10-14 20:57,사이즈가 너무 작아요,refunded
+R10268,10268,2026-11-02 21:43,발볼이 좁아서 아파요,pending
+R10276,10276,2026-11-18 21:18,fit is way off compared to the chart,approved
+R10279,10279,2026-10-17 16:18,발볼이 좁아서 아파요,refunded
+R10280,10280,2026-11-03 09:33,size chart is wrong,approved
+R10281,10281,2026-10-26 18:59,사이즈가 너무 작아요,pending
+R10286,10286,2026-10-25 00:13,한 치수 크게 주문할걸,refunded
+R10287,10287,2026-10-08 00:20,fabric feels cheap,pending
+R10288,10288,2026-10-22 06:06,"runs small, ordered my usual size",approved
+R10295,10295,2026-11-05 09:12,color looks different from the photos,refunded
+R10297,10297,2026-11-16 11:51,got a duplicate by mistake,pending
+R10300,10300,2026-10-26 03:30,한 치수 크게 주문할걸,approved
+R10301,10301,2026-11-08 21:56,"runs small, ordered my usual size",pending
+R10302,10302,2026-10-17 13:43,fabric feels cheap,pending
+R10304,10304,2026-11-17 05:33,"arrived late, don't need it anymore",refunded
+R10312,10312,2026-10-31 08:04,changed my mind,pending
+R10321,10321,2026-10-11 13:36,배송이 너무 늦었어요,pending
+R10322,10322,2026-10-11 10:53,size chart is wrong,pending
+R10323,10323,2026-10-19 16:23,fabric feels cheap,refunded
+R10325,10325,2026-11-08 21:51,got a duplicate by mistake,approved
+R10328,10328,2026-10-14 18:05,"arrived late, don't need it anymore",pending
+R10331,10331,2026-10-21 20:37,허리가 꽉 껴요,pending
+R10336,10336,2026-10-26 05:04,"arrived late, don't need it anymore",approved
+R10338,10338,2026-11-16 17:03,fit is way off compared to the chart,approved
+R10355,10355,2026-11-11 14:21,"arrived late, don't need it anymore",refunded
+R10363,10363,2026-11-13 17:01,한 치수 크게 주문할걸,pending
+R10368,10368,2026-11-06 18:34,size chart is wrong,refunded
+R10370,10370,2026-10-26 04:33,size chart is wrong,refunded
+R10373,10373,2026-10-27 00:45,색상이 사진이랑 달라요,approved
+R10377,10377,2026-11-13 11:48,배송이 너무 늦었어요,approved
+R10382,10382,2026-11-15 21:16,too big,pending
+R10387,10387,2026-11-09 07:55,size chart is wrong,refunded
+R10389,10389,2026-11-08 20:47,fit is way off compared to the chart,approved
+R10393,10393,2026-11-05 21:02,"too small, had to return",approved
+R10396,10396,2026-11-15 17:14,"too small, had to return",refunded
+R10399,10399,2026-11-08 11:02,found a stain on the sleeve,approved
+R10418,10418,2026-11-17 14:25,changed my mind,refunded
+R10426,10426,2026-10-27 23:26,"runs small, ordered my usual size",approved
+R10432,10432,2026-11-12 05:03,한 치수 크게 주문할걸,approved
+R10433,10433,2026-11-05 15:23,color looks different from the photos,approved
+R10437,10437,2026-10-16 14:16,size chart is wrong,approved
+R10449,10449,2026-11-10 03:48,fit is way off compared to the chart,approved
+R10451,10451,2026-10-24 02:01,found a stain on the sleeve,pending
+R10458,10458,2026-11-14 16:13,발볼이 좁아서 아파요,refunded
+R10463,10463,2026-10-10 22:28,too big,refunded
+R10468,10468,2026-10-13 19:22,한 치수 크게 주문할걸,pending
+R10472,10472,2026-10-25 09:42,허리가 꽉 껴요,pending
+R10473,10473,2026-11-14 20:00,got a duplicate by mistake,pending
+R10482,10482,2026-10-15 03:26,too big,pending
+R10489,10489,2026-10-22 23:28,"runs small, ordered my usual size",approved
+R10491,10491,2026-10-15 20:43,한 치수 크게 주문할걸,pending
+R10497,10497,2026-11-18 12:55,발볼이 좁아서 아파요,approved
+R10510,10510,2026-11-02 15:05,"too small, had to return",refunded
+R10511,10511,2026-11-19 02:07,fabric feels cheap,approved
+R10512,10512,2026-11-05 05:29,한 치수 크게 주문할걸,refunded
+R10515,10515,2026-10-10 15:22,"too small, had to return",pending
+R10538,10538,2026-10-08 12:55,"arrived late, don't need it anymore",approved
+R10541,10541,2026-11-20 00:35,"runs small, ordered my usual size",pending
+R10548,10548,2026-10-27 08:14,fabric feels cheap,pending
+R10550,10550,2026-10-08 12:58,fabric feels cheap,approved
+R10552,10552,2026-10-17 05:11,fabric feels cheap,pending
+R10553,10553,2026-10-23 15:40,fit is way off compared to the chart,pending
+R10554,10554,2026-10-19 08:06,tight in the shoulders,approved
+R10556,10556,2026-10-28 19:08,사이즈가 너무 작아요,approved
+R10565,10565,2026-11-01 11:14,fabric feels cheap,approved
+R10570,10570,2026-11-12 02:12,발볼이 좁아서 아파요,pending
+R10581,10581,2026-10-22 18:17,too big,approved
+R10584,10584,2026-10-03 04:16,"too small, had to return",pending
+R10587,10587,2026-10-31 09:15,fit is way off compared to the chart,pending
+R10592,10592,2026-10-16 12:51,색상이 사진이랑 달라요,approved
