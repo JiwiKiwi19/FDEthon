@@ -1,3 +1,4 @@
 .env
 node_modules/
 .DS_Store
+practice/mock/data/drafts_received.jsonl
